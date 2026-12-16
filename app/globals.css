@@ -1,26 +1,364 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Palate design tokens
+  Midnight, grey and gold. Gold is the Must Try colour, so the brand and the top verdict are the same thing.
+  Every colour is a CSS variable so the dark (default) and light themes swap in one place.
+*/
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d0e13;
+  --card: #15171e;
+  --blush: #1d2029;
+  --ink: #f2eee4;
+  --ink-soft: #c7c3b8;
+  --muted: #8b8f99;
+  --line: #262934;
+
+  --skip: #737985;
+  --skip-ink: #bcc1cb;
+  --okay: #e07a3f;
+  --okay-ink: #f3a274;
+  --getit: #38b373;
+  --getit-ink: #74d7a2;
+  --musttry: #f2b33d;
+  --musttry-ink: #f6c866;
+  --on-gold: #1b1404;
+
+  --shadow: 0 24px 60px -28px rgb(0 0 0 / 0.75);
+  --shadow-soft: 0 14px 34px -22px rgb(0 0 0 / 0.7);
+  --glass: rgb(21 23 30 / 0.72);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f5f0e6;
+  --card: #fffcf6;
+  --blush: #ece4d4;
+  --ink: #14151b;
+  --ink-soft: #3b3c45;
+  --muted: #6b6c75;
+  --line: #e2d9c7;
+
+  --skip: #8c919b;
+  --skip-ink: #4a505c;
+  --okay: #d9682b;
+  --okay-ink: #9a3f12;
+  --getit: #22995b;
+  --getit-ink: #136b3d;
+  --musttry: #e3a31d;
+  --musttry-ink: #7f5407;
+  --on-gold: #1b1404;
+
+  /* Shadows tinted warm to sit on ivory rather than grey */
+  --shadow: 0 24px 60px -28px rgb(92 64 20 / 0.35);
+  --shadow-soft: 0 14px 34px -22px rgb(92 64 20 / 0.3);
+  --glass: rgb(255 252 246 / 0.75);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-blush: var(--blush);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-skip: var(--skip);
+  --color-skip-ink: var(--skip-ink);
+  --color-okay: var(--okay);
+  --color-okay-ink: var(--okay-ink);
+  --color-getit: var(--getit);
+  --color-getit-ink: var(--getit-ink);
+  --color-musttry: var(--musttry);
+  --color-musttry-ink: var(--musttry-ink);
+  --color-gold: var(--musttry);
+  --color-on-gold: var(--on-gold);
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+
+  --shadow-lift: var(--shadow);
+  --shadow-soft: var(--shadow-soft);
+
+  --animate-grow: grow 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Skeleton handoff: the shimmer band sweeps across and the content is revealed behind it */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes handoff {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.handoff {
+  animation: handoff 700ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+/* Mask reveal for headings and cards as they scroll in */
+.reveal {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(18px);
+  transition:
+    clip-path 760ms cubic-bezier(0.65, 0, 0.35, 1),
+    transform 760ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.is-in {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+@keyframes marquee-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes marquee-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .group:hover .logo-bars > span {
+    animation: none !important;
+  }
+  button:not(:disabled):active,
+  a:active {
+    scale: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .reveal {
+    clip-path: none;
+    transform: none;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  overflow-x: clip;
+  transition: background-color 300ms ease;
+}
+
+/* Display type: heavy, tight, never thin */
+.font-display {
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Numbers that change (percentages, counts) don't jiggle */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* In the base layer so utilities (whitespace-normal, focus:outline-none) can still override them */
+@layer base {
+  /* Button labels stay on one line */
+  button {
+    white-space: nowrap;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--musttry);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Press feedback everywhere: anything you can tap sinks slightly while held.
+     Uses the scale property, so it adds to Tailwind's translate utilities instead of replacing them. */
+  button,
+  a {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+  a:active {
+    scale: 0.985;
+  }
+}
+
+/* In the components layer so utilities like "absolute" still win over position: relative */
+@layer components {
+  /* Light sweep across a button on hover (used on the gold primary actions) */
+  .shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.42) 50%, transparent 70%);
+    translate: -120% 0;
+  }
+  .shine:hover::after {
+    translate: 120% 0;
+    transition: translate 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Logo mark: on hover the four bars bounce like a level meter, one after another */
+@keyframes meter {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  40% {
+    scale: 1 0.35;
+  }
+}
+.logo-bars > span {
+  transform-origin: bottom;
+}
+.group:hover .logo-bars > span {
+  animation: meter 0.6s ease-in-out;
+}
+.group:hover .logo-bars > span:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.group:hover .logo-bars > span:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.group:hover .logo-bars > span:nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+/* Page entrance for app pages: a short rise and un-blur, replayed on every route change */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+.page-in {
+  animation: page-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+::selection {
+  background: var(--musttry);
+  color: var(--on-gold);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Grain keeps big dark areas from looking flat */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Theme switch: circular reveal from the toggle (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Leaflet sits under the app chrome */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--blush);
+}
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 1 !important;
+}
+.palate-pin {
+  background: transparent;
+  border: none;
 }
